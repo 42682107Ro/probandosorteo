@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteo</title>
+
+<style>
+:root {
+    --verde: #4f8f6f;
+    --verde-claro: #e6f3ec;
+    --acento: #ffd166;
+    --texto: #2f3e3a;
+    --fondo: linear-gradient(135deg, #e6f3ec, #fdfcfb);
+}
+
+body.dark {
+    --fondo: linear-gradient(135deg, #2f3e3a, #1e2a26);
+    --texto: #f1f5f3;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    transition: background 0.4s, color 0.4s;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 30px 20px 60px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 40px;
+    margin-bottom: 5px;
+}
+
+h2 {
+    text-align: center;
+    font-weight: 400;
+    margin-top: 0;
+    color: #5c7c70;
+}
+
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+    margin-top: 30px;
+}
+
+body.dark .card {
+    background: #2b3a35;
+}
+
+textarea {
+    width: 100%;
+    height: 180px;
+    border-radius: 12px;
+    border: 1px solid #d8e5df;
+    padding: 14px;
+    font-size: 15px;
+}
+
+.controls {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+input {
+    width: 100px;
+    padding: 8px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: 1px solid #d8e5df;
+}
+
+.buttons {
+    margin-top: 25px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 14px 26px;
+    font-size: 15px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.25s;
+}
+
+.primary { background: var(--verde); color: white; }
+.secondary { background: #e8f0eb; }
+.accent { background: var(--acento); }
+
+button:hover { transform: translateY(-2px); }
+
+#panel {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 34px;
+    min-height: 70px;
+}
+
+#panel span {
+    animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.lista {
+    margin-top: 25px;
+    background: #f7faf9;
+    border-radius: 14px;
+    padding: 15px;
+}
+
+body.dark .lista {
+    background: #24312d;
+}
+
+.item {
+    padding: 6px 0;
+    border-bottom: 1px solid #dde7e2;
+}
+
+.hidden { display: none; }
+
+.confetti {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: fall 2.5s linear forwards;
+}
+
+@keyframes fall {
+    to { transform: translateY(100vh); opacity: 0; }
+}
+
+@media (max-width: 600px) {
+    h1 { font-size: 30px; }
+    #panel { font-size: 24px; }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="musica" src="musica.mp3" loop></audio>
+
+<div class="container">
+
+<h1>🎉 SORTEO 🎉</h1>
+<h2>DESPEDIDA DE AÑO FRIMSA S.A.</h2>
+
+<div class="card" id="config">
+
+<p>Ingresá hasta <b>90 nombres</b> (uno por línea)</p>
+<textarea id="nombres"></textarea>
+
+<div class="controls">
+    <label>Cantidad de ganadores</label>
+    <input type="number" id="cantidad" value="20" min="1">
+</div>
+
+<div class="buttons">
+    <button class="primary" onclick="iniciar()">Iniciar sorteo</button>
+    <button class="secondary" onclick="siguiente()">Siguiente ganador</button>
+    <button class="secondary" onclick="togglePresentador()">Modo presentador</button>
+    <button class="accent" onclick="toggleTema()">Claro / Oscuro</button>
+    <button class="secondary" onclick="exportar()">Exportar resultados</button>
+</div>
+
+</div>
+
+<div id="panel"></div>
+<div class="lista hidden" id="lista"></div>
+
+</div>
+
+<script>
+let ganadores = [];
+let indice = 0;
+let presentador = false;
+
+function iniciar() {
+    const texto = nombres.value.trim();
+    const cantidad = parseInt(cantidadInput.value);
+
+    if (!texto) return alert("Ingresá los nombres.");
+
+    let participantes = texto.split("\n").map(n=>n.trim()).filter(n=>n);
+    if (participantes.length < cantidad) return alert("No hay suficientes nombres.");
+
+    participantes.sort(()=>Math.random()-0.5);
+    ganadores = participantes.slice(0, cantidad);
+    indice = 0;
+
+    lista.innerHTML = "";
+    lista.classList.remove("hidden");
+    panel.innerHTML = "<span>🎲 Sorteo iniciado</span>";
+
+    document.getElementById("musica").play();
+}
+
+function siguiente() {
+    if (indice >= ganadores.length) {
+        panel.innerHTML = "<span>🎊 Sorteo finalizado 🎊</span>";
+        return;
+    }
+
+    const nombre = ganadores[indice];
+    panel.innerHTML = `<span>🏆 Puesto ${indice+1}: <b>${nombre}</b></span>`;
+
+    const div = document.createElement("div");
+    div.className = "item";
+    div.textContent = `Puesto ${indice+1}: ${nombre}`;
+    lista.appendChild(div);
+
+    confetti();
+    indice++;
+}
+
+function togglePresentador() {
+    presentador = !presentador;
+    config.classList.toggle("hidden", presentador);
+}
+
+function toggleTema() {
+    document.body.classList.toggle("dark");
+}
+
+function exportar() {
+    let texto = "";
+    document.querySelectorAll(".item").forEach(i => texto += i.textContent + "\n");
+    const blob = new Blob([texto], {type:"text/plain"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "resultados_sorteo.txt";
+    a.click();
+}
+
+function confetti() {
+    for (let i=0;i<30;i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random()*100+"vw";
+        c.style.background = ["#4f8f6f","#ffd166","#7bc8a4"][Math.floor(Math.random()*3)];
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),2500);
+    }
+}
+
+const nombres = document.getElementById("nombres");
+const cantidadInput = document.getElementById("cantidad");
+const panel = document.getElementById("panel");
+const lista = document.getElementById("lista");
+const config = document.getElementById("config");
+</script>
+
+</body>
+</html>
